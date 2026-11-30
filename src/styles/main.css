@@ -17,6 +17,16 @@
   --gradient-stage-8: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
   --gradient-stage-9: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
   --gradient-stage-10: linear-gradient(135deg, #c3f0ff 0%, #7ab8ff 100%);
+  --gradient-stage-11: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+  --gradient-stage-12: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+  --gradient-stage-13: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+  --gradient-stage-14: linear-gradient(135deg, #fccb90 0%, #d57eeb 100%);
+  --gradient-stage-15: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+  --gradient-stage-16: linear-gradient(135deg, #5ee7df 0%, #b490ca 100%);
+  --gradient-stage-17: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+  --gradient-stage-18: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+  --gradient-stage-19: linear-gradient(135deg, #c79081 0%, #dfa579 100%);
+  --gradient-stage-20: linear-gradient(135deg, #c471f5 0%, #fa71cd 100%);
 
   /* 边框颜色 */
   --border-color-stage-1: #667eea;
@@ -29,6 +39,16 @@
   --border-color-stage-8: #ff9a9e;
   --border-color-stage-9: #fcb69f;
   --border-color-stage-10: #7ab8ff;
+  --border-color-stage-11: #a18cd1;
+  --border-color-stage-12: #fda085;
+  --border-color-stage-13: #8fd3f4;
+  --border-color-stage-14: #d57eeb;
+  --border-color-stage-15: #8ec5fc;
+  --border-color-stage-16: #5ee7df;
+  --border-color-stage-17: #ff758c;
+  --border-color-stage-18: #96e6a1;
+  --border-color-stage-19: #c79081;
+  --border-color-stage-20: #c471f5;
 
   /* 背景色 */
   --bg-primary: #ffffff;
@@ -2777,6 +2797,106 @@ header h1 {
   background: var(--gradient-stage-10);
 }
 
+.lifecycle-stage[data-stage='11'] .stage-card {
+  border-left-color: var(--border-color-stage-11);
+}
+.lifecycle-stage[data-stage='11'] .stage-card::before {
+  background: var(--gradient-stage-11);
+}
+.lifecycle-stage[data-stage='11'] .stage-number-badge {
+  background: var(--gradient-stage-11);
+}
+
+.lifecycle-stage[data-stage='12'] .stage-card {
+  border-left-color: var(--border-color-stage-12);
+}
+.lifecycle-stage[data-stage='12'] .stage-card::before {
+  background: var(--gradient-stage-12);
+}
+.lifecycle-stage[data-stage='12'] .stage-number-badge {
+  background: var(--gradient-stage-12);
+}
+
+.lifecycle-stage[data-stage='13'] .stage-card {
+  border-left-color: var(--border-color-stage-13);
+}
+.lifecycle-stage[data-stage='13'] .stage-card::before {
+  background: var(--gradient-stage-13);
+}
+.lifecycle-stage[data-stage='13'] .stage-number-badge {
+  background: var(--gradient-stage-13);
+}
+
+.lifecycle-stage[data-stage='14'] .stage-card {
+  border-left-color: var(--border-color-stage-14);
+}
+.lifecycle-stage[data-stage='14'] .stage-card::before {
+  background: var(--gradient-stage-14);
+}
+.lifecycle-stage[data-stage='14'] .stage-number-badge {
+  background: var(--gradient-stage-14);
+}
+
+.lifecycle-stage[data-stage='15'] .stage-card {
+  border-left-color: var(--border-color-stage-15);
+}
+.lifecycle-stage[data-stage='15'] .stage-card::before {
+  background: var(--gradient-stage-15);
+}
+.lifecycle-stage[data-stage='15'] .stage-number-badge {
+  background: var(--gradient-stage-15);
+}
+
+.lifecycle-stage[data-stage='16'] .stage-card {
+  border-left-color: var(--border-color-stage-16);
+}
+.lifecycle-stage[data-stage='16'] .stage-card::before {
+  background: var(--gradient-stage-16);
+}
+.lifecycle-stage[data-stage='16'] .stage-number-badge {
+  background: var(--gradient-stage-16);
+}
+
+.lifecycle-stage[data-stage='17'] .stage-card {
+  border-left-color: var(--border-color-stage-17);
+}
+.lifecycle-stage[data-stage='17'] .stage-card::before {
+  background: var(--gradient-stage-17);
+}
+.lifecycle-stage[data-stage='17'] .stage-number-badge {
+  background: var(--gradient-stage-17);
+}
+
+.lifecycle-stage[data-stage='18'] .stage-card {
+  border-left-color: var(--border-color-stage-18);
+}
+.lifecycle-stage[data-stage='18'] .stage-card::before {
+  background: var(--gradient-stage-18);
+}
+.lifecycle-stage[data-stage='18'] .stage-number-badge {
+  background: var(--gradient-stage-18);
+}
+
+.lifecycle-stage[data-stage='19'] .stage-card {
+  border-left-color: var(--border-color-stage-19);
+}
+.lifecycle-stage[data-stage='19'] .stage-card::before {
+  background: var(--gradient-stage-19);
+}
+.lifecycle-stage[data-stage='19'] .stage-number-badge {
+  background: var(--gradient-stage-19);
+}
+
+.lifecycle-stage[data-stage='20'] .stage-card {
+  border-left-color: var(--border-color-stage-20);
+}
+.lifecycle-stage[data-stage='20'] .stage-card::before {
+  background: var(--gradient-stage-20);
+}
+.lifecycle-stage[data-stage='20'] .stage-number-badge {
+  background: var(--gradient-stage-20);
+}
+
 /* 时间节点组的颜色标识（基于第一个阶段） */
 .timeline-node-group:has(.lifecycle-stage[data-stage='1']) .timeline-dot {
   background: var(--gradient-stage-1);
@@ -2838,6 +2958,66 @@ header h1 {
     0 0 0 4px rgba(122, 184, 255, 0.2),
     0 4px 16px rgba(122, 184, 255, 0.4);
 }
+.timeline-node-group:has(.lifecycle-stage[data-stage='11']) .timeline-dot {
+  background: var(--gradient-stage-11);
+  box-shadow:
+    0 0 0 4px rgba(161, 140, 209, 0.2),
+    0 4px 16px rgba(161, 140, 209, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='12']) .timeline-dot {
+  background: var(--gradient-stage-12);
+  box-shadow:
+    0 0 0 4px rgba(253, 160, 133, 0.2),
+    0 4px 16px rgba(253, 160, 133, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='13']) .timeline-dot {
+  background: var(--gradient-stage-13);
+  box-shadow:
+    0 0 0 4px rgba(143, 211, 244, 0.2),
+    0 4px 16px rgba(143, 211, 244, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='14']) .timeline-dot {
+  background: var(--gradient-stage-14);
+  box-shadow:
+    0 0 0 4px rgba(213, 126, 235, 0.2),
+    0 4px 16px rgba(213, 126, 235, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='15']) .timeline-dot {
+  background: var(--gradient-stage-15);
+  box-shadow:
+    0 0 0 4px rgba(142, 197, 252, 0.2),
+    0 4px 16px rgba(142, 197, 252, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='16']) .timeline-dot {
+  background: var(--gradient-stage-16);
+  box-shadow:
+    0 0 0 4px rgba(94, 231, 223, 0.2),
+    0 4px 16px rgba(94, 231, 223, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='17']) .timeline-dot {
+  background: var(--gradient-stage-17);
+  box-shadow:
+    0 0 0 4px rgba(255, 117, 140, 0.2),
+    0 4px 16px rgba(255, 117, 140, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='18']) .timeline-dot {
+  background: var(--gradient-stage-18);
+  box-shadow:
+    0 0 0 4px rgba(150, 230, 161, 0.2),
+    0 4px 16px rgba(150, 230, 161, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='19']) .timeline-dot {
+  background: var(--gradient-stage-19);
+  box-shadow:
+    0 0 0 4px rgba(199, 144, 129, 0.2),
+    0 4px 16px rgba(199, 144, 129, 0.4);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='20']) .timeline-dot {
+  background: var(--gradient-stage-20);
+  box-shadow:
+    0 0 0 4px rgba(196, 113, 245, 0.2),
+    0 4px 16px rgba(196, 113, 245, 0.4);
+}
 
 /* 时间节点组的头部卡片颜色 */
 .timeline-node-group:has(.lifecycle-stage[data-stage='1']) .timeline-header-card {
@@ -2879,6 +3059,46 @@ header h1 {
 .timeline-node-group:has(.lifecycle-stage[data-stage='10']) .timeline-header-card {
   border-left-color: var(--border-color-stage-10);
   background: linear-gradient(135deg, rgba(195, 240, 255, 0.1) 0%, rgba(122, 184, 255, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='11']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-11);
+  background: linear-gradient(135deg, rgba(161, 140, 209, 0.1) 0%, rgba(251, 194, 235, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='12']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-12);
+  background: linear-gradient(135deg, rgba(246, 211, 101, 0.1) 0%, rgba(253, 160, 133, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='13']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-13);
+  background: linear-gradient(135deg, rgba(132, 250, 176, 0.1) 0%, rgba(143, 211, 244, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='14']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-14);
+  background: linear-gradient(135deg, rgba(252, 203, 144, 0.1) 0%, rgba(213, 126, 235, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='15']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-15);
+  background: linear-gradient(135deg, rgba(224, 195, 252, 0.1) 0%, rgba(142, 197, 252, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='16']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-16);
+  background: linear-gradient(135deg, rgba(94, 231, 223, 0.1) 0%, rgba(180, 144, 202, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='17']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-17);
+  background: linear-gradient(135deg, rgba(255, 117, 140, 0.1) 0%, rgba(255, 126, 179, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='18']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-18);
+  background: linear-gradient(135deg, rgba(212, 252, 121, 0.1) 0%, rgba(150, 230, 161, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='19']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-19);
+  background: linear-gradient(135deg, rgba(199, 144, 129, 0.1) 0%, rgba(223, 165, 121, 0.1) 100%);
+}
+.timeline-node-group:has(.lifecycle-stage[data-stage='20']) .timeline-header-card {
+  border-left-color: var(--border-color-stage-20);
+  background: linear-gradient(135deg, rgba(196, 113, 245, 0.1) 0%, rgba(250, 113, 205, 0.1) 100%);
 }
 
 /* 响应式设计 */

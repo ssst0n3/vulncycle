@@ -1715,6 +1715,12 @@ export function renderCompletionView(markdown: string, container: HTMLElement): 
     }
   }
 
+  // 追加 11-20 的额外章节（如 "十一、附录"），仅统计文档中实际存在的
+  completions
+    .filter(c => c.stageNum > 10)
+    .sort((a, b) => a.stageNum - b.stageNum)
+    .forEach(c => allStages.push(c));
+
   // 计算总体完成度
   const totalCompletion = Math.round(
     allStages.reduce((sum, stage) => sum + stage.completion, 0) / allStages.length
