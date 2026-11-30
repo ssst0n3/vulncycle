@@ -1,10 +1,10 @@
 ---
 
 tags: 漏洞简易上报
-spec_version: v0.1.0
-usage: 简易漏洞上报; 只保留基本信息、漏洞介绍、漏洞复现
-version: v0.1.0
+usage: 简易漏洞上报; 基本信息、漏洞介绍、漏洞复现、英文上报镜像
+version: v0.2.0
 changelog:
+  - v0.2.0: 基本信息对齐字段集与双版本 CVSS；新增复现材料小节（可选）；新增英文上报镜像章
   - v0.1.0: init
 
 ---
@@ -13,13 +13,17 @@ changelog:
 
 ## 一、基本信息
 
-| Item             | Details                                          | Note                                        |
-|------------------|--------------------------------------------------|---------------------------------------------|
+| Item             | Details                                          |
+|------------------|--------------------------------------------------|
+| NickName         | TODO: vuln-nickname                              |
 | Project          | TODO: [org/repo](https://github.com/org/repo)    |
-| Affect Version   | TODO: vX.Y.Z – vX.Y.Z                            |
-| CVSS             | TODO: 0.0 CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:N/SA:N |
-| Reporter         | TODO: [name](https://github.com/username)        |
-| Report Date      | TODO: 1970-01-01                                 |
+| Introduce Date   | TODO: 1970-01-01                                 |
+| Discovery Date   | TODO: 1970-01-01                                 |
+| Affect Version   | TODO: 比较符区间，如 `>= vX.Y.Z`                  |
+| Introduce Commit | TODO: [`sha`](https://github.com/org/repo/commit/sha)（PR #XXX，首见 vX.Y.Z） |
+| CVSS 3.1         | TODO: 0.0 CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N |
+| CVSS 4.0         | TODO: 0.0 CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N |
+| Reporter         | TODO: [name (github-id: username)](https://github.com/username) |
 
 ## 二、漏洞介绍
 
@@ -31,7 +35,7 @@ TODO: 一段话描述漏洞——什么组件的什么方法/数据流存在什�
 
 #### 2.1 范围
 
-* 受影响版本：TODO: 缺陷随哪个 PR 引入哪个版本；修复仅合入哪里，未 backport 到哪些稳定版。
+* 受影响版本：TODO: 比较符区间，如 `>= vX.Y.Z`。
 * 受影响组件：TODO: 哪些功能/路径受影响。
 
 #### 2.2 危害
@@ -43,7 +47,9 @@ TODO: 一段话描述漏洞——什么组件的什么方法/数据流存在什�
 1. **TODO: 危害类别 1**：TODO: 描述。
 2. **TODO: 危害类别 2**：TODO: 描述。
 
-#### 2.3 CVSS（by TODO: 评分者）
+#### 2.3 CVSS
+
+**CVSS 4.0**
 
 `TODO: 分数` CVSS:4.0/AV:?/AC:?/AT:?/PR:?/UI:?/VC:?/VI:?/VA:?/SC:?/SI:?/SA:?
 
@@ -59,7 +65,24 @@ TODO: 一段话描述漏洞——什么组件的什么方法/数据流存在什�
 | VA | TODO | TODO |
 | SC/SI/SA | TODO | TODO |
 
+**CVSS 3.1**
+
+`TODO: 分数` CVSS:3.1/AV:?/AC:?/PR:?/UI:?/S:?/C:?/I:?/A:?
+
+| 维度 | 值 | 理由 |
+|---|---|---|
+| AV | TODO | TODO |
+| AC | TODO | TODO |
+| PR | TODO | TODO |
+| UI | TODO | TODO |
+| S | TODO | TODO |
+| C | TODO | TODO |
+| I | TODO | TODO |
+| A | TODO | TODO |
+
 ## 三、漏洞复现
+
+> 本章必填。「复现材料」小节可选；填写时材料全文内嵌，复现步骤引用的每个文件都能在本节找到。
 
 ### 1. 复现环境
 
@@ -76,45 +99,56 @@ $ TODO: 环境接入命令
 TODO: 环境版本信息
 ```
 
-复现参数：
+复现参数（按目标形态增减字段）：
 
 | 项 | 值 |
 |---|---|
 | 目标版本 | TODO |
-| 对外地址 | TODO |
-| 管理员 / 攻击者账号 | TODO |
+| 攻击者身份 | TODO: 账号 / ServiceAccount |
 | 触发载荷 | TODO |
 
-### 2. 复现步骤：TODO: 步骤名称
+### 2. 复现材料（可选）
 
-> 每个步骤按此骨架展开（2..N 按需重复）。
+TODO: 交付触发与验证漏洞的全部文件；填写时每个文件完整源码内嵌正文、配一句话定位，复现步骤引用的每个文件名都在本节出现。
 
-TODO: 步骤意图——最小反例还是真实场景；实验组与对照组如何设计。
+```text
+TODO: 材料目录树，每个文件一句话定位
+```
 
-TODO: poc 文件:
+`TODO: 文件名`
 
 ```yaml
-TODO: poc 文件内容
+TODO: 文件全文
 ```
 
-测试步骤：
+### 3. 复现步骤
 
-```shell
-TODO: 执行命令及输出
+**步骤 1：TODO: 步骤名称**
+
+TODO: 步骤意图——最小反例还是真实场景；实验组与对照组如何设计（对照组不可省）。
+
+```text
+TODO: 命令与实际输出成对；关键命令给出退出码（echo $?）
 ```
 
-测试结果：
+**步骤 2：TODO: 步骤名称**
 
-| 用例 | TODO: 输入 | 求值路径/前置 | 正确判定 | 实测 | 结论 |
-|---|---|---|---|---|---|
-| TODO | TODO | TODO | TODO | TODO | TODO |
+（按需重复上述骨架）
 
-TODO: 结论——证明什么。
+最后给出机读判定与退出码：
 
-### 3. 复现结果（可选，多步骤总收尾）
+```text
+TODO: RESULT: VULNERABLE / NOT VULNERABLE，并 echo $?
+```
 
-TODO: 关键结果原文（日志/输出全文）。
+### 4. 复现结果
+
+TODO: 总结性段落——本次测试证明了什么；输出原文已在步骤内联，此处不重复贴日志。
 
 | # | 确认项 | 证据 |
 |---|---|---|
 | TODO | TODO | TODO |
+
+## 四、漏洞报告
+
+> 对外提交用英文版，与中文各章逐节镜像
