@@ -53,11 +53,20 @@ export class DocumentStore {
 
   /**
    * 获取当前活动文章 id（无则返回 null）
+   * 优先读会话存储：每个标签页独立记录自己的文章，刷新后仍显示本页的文章；
+   * 会话值缺失或失效时回退 localStorage（新标签页的默认文章），并同步进会话存储
    */
   getActiveArticleId(): string | null {
     try {
+      const index = this.readIndex();
+      const session = this.readSessionActive();
+      if (session && index.some(meta => meta.id === session)) {
+        return session;
+      }
       const stored = localStorage.getItem(ACTIVE_ARTICLE_KEY);
-      if (stored && this.readIndex().some(meta => meta.id === stored)) {
+      if (stored && index.some(meta => meta.id === stored)) {
+        // 回退值同步进会话存储，本标签页刷新后仍回到该文章
+        this.writeSessionActive(stored);
         return stored;
       }
     } catch (error) {
@@ -68,12 +77,33 @@ export class DocumentStore {
 
   /**
    * 设置当前活动文章 id
+   * 同时写会话存储（本标签页刷新后保持）与 localStorage（新标签页的默认文章）；
+   * 两处写入互不阻塞，一处存储不可用不影响另一处
    */
   setActiveArticleId(id: string): void {
+    this.writeSessionActive(id);
     try {
       localStorage.setItem(ACTIVE_ARTICLE_KEY, id);
     } catch (error) {
       logger.error('保存活动文章失败:', error);
+    }
+  }
+
+  /** 读会话存储中的活动文章 id；会话存储不可用（被禁用/受限）时返回 null */
+  private readSessionActive(): string | null {
+    try {
+      return sessionStorage.getItem(ACTIVE_ARTICLE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  /** 写会话存储中的活动文章 id；会话存储不可用时忽略，全局默认仍写 localStorage */
+  private writeSessionActive(id: string): void {
+    try {
+      sessionStorage.setItem(ACTIVE_ARTICLE_KEY, id);
+    } catch {
+      // 忽略会话存储写入失败（如浏览器策略禁用）
     }
   }
 
@@ -169,18 +199,35 @@ export class DocumentStore {
     const list = this.readIndex().filter(meta => meta.id !== id);
     this.writeIndex(list);
     storageManager.removeArticleStorage(id);
+    const next = list[0]?.id ?? null;
 
     if (wasActive) {
-      const next = list[0]?.id ?? null;
+      // 本标签页正在看被删文章：活动文章切到剩余第一篇（无则清空）
       if (next) {
         this.setActiveArticleId(next);
       } else {
         try {
+          sessionStorage.removeItem(ACTIVE_ARTICLE_KEY);
           localStorage.removeItem(ACTIVE_ARTICLE_KEY);
         } catch (error) {
           logger.error('清除活动文章失败:', error);
         }
       }
+      return;
+    }
+
+    // 本标签页未在看被删文章，但全局默认可能指向它（其他标签页设置的）：
+    // 修正为剩余第一篇，避免悬挂 id 使新标签页误建空文章
+    try {
+      if (localStorage.getItem(ACTIVE_ARTICLE_KEY) === id) {
+        if (next) {
+          localStorage.setItem(ACTIVE_ARTICLE_KEY, next);
+        } else {
+          localStorage.removeItem(ACTIVE_ARTICLE_KEY);
+        }
+      }
+    } catch (error) {
+      logger.error('修正全局默认文章失败:', error);
     }
   }
 
