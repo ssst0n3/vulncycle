@@ -1196,7 +1196,8 @@ header h1 {
   gap: var(--spacing-xs);
 }
 
-.history-diff-content {
+.history-diff-content,
+.diff-view-content {
   background: #111827;
   color: #e5e7eb;
   border-radius: var(--radius-md);
@@ -1208,7 +1209,8 @@ header h1 {
   min-height: 260px;
 }
 
-.history-diff-content span {
+.history-diff-content span,
+.diff-view-content span {
   display: block;
 }
 
@@ -1232,6 +1234,76 @@ header h1 {
 .diff-hunk {
   color: #fbbf24;
   font-weight: 600;
+}
+
+/* 仓库差异视图 */
+.diff-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+}
+
+.diff-view-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.diff-view-stats {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.diff-view-stats-add {
+  color: #22c55e;
+}
+
+.diff-view-stats-remove {
+  color: #f87171;
+  margin-left: 8px;
+}
+
+.diff-view-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.diff-view-refresh-btn {
+  padding: 4px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.diff-view-refresh-btn:hover {
+  border-color: rgba(102, 126, 234, 0.6);
+}
+
+.diff-view-refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.diff-view-hint {
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.diff-view-hint.error {
+  color: #f87171;
+}
+
+.diff-view-hint .diff-view-refresh-btn {
+  margin-left: 8px;
 }
 
 .history-modal-footer {

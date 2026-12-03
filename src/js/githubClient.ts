@@ -104,11 +104,11 @@ export async function readFromGist(params: GistReadParams): Promise<GithubResult
       return { ok: false, status: res.status, error: formatGithubError(res.status, json) };
     }
     if (!json.files) {
-      return { ok: false, status: res.status, error: 'No files found in gist.' };
+      return { ok: false, status: 404, error: 'No files found in gist.' };
     }
     const targetFile = filename ? json.files[filename] : Object.values(json.files)[0];
     if (!targetFile || !targetFile.content) {
-      return { ok: false, error: 'Target file not found in gist.' };
+      return { ok: false, status: 404, error: 'Target file not found in gist.' };
     }
     return { ok: true, data: targetFile.content as string };
   } catch (error) {

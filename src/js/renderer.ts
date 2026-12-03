@@ -269,6 +269,19 @@ function normalizeHeadingText(text: string): string {
   return text.trim().replace(/\s+/g, ' ');
 }
 
+// 将标题的 Markdown 源文本转为渲染后的纯文本，与 marked 实际输出对齐。
+// 标题含 `代码`、**加粗**、[链接](url) 等行内语法时，源文本与渲染后的
+// textContent 不一致，直接比较会导致锚点匹配失败（标题结尾的 # 按钮消失）。
+function headingTitleToText(title: string): string {
+  const rendered = marked.parseInline(title);
+  if (typeof rendered !== 'string') {
+    return title;
+  }
+  const div = document.createElement('div');
+  div.innerHTML = sanitizeHtml(rendered);
+  return div.textContent || '';
+}
+
 function applyHeadingAnchors(body: HTMLElement, headings?: StageHeading[]): void {
   // 清理旧的锚点
   body.querySelectorAll('.stage-heading-anchor-btn').forEach(btn => btn.remove());
@@ -292,7 +305,7 @@ function applyHeadingAnchors(body: HTMLElement, headings?: StageHeading[]): void
     let matchedIndex = -1;
     for (let i = cursor; i < headings.length; i += 1) {
       const heading = headings[i];
-      if (heading.level === level && normalizeHeadingText(heading.title) === text) {
+      if (heading.level === level && normalizeHeadingText(headingTitleToText(heading.title)) === text) {
         matchedIndex = i;
         break;
       }

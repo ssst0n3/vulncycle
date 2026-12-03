@@ -33,10 +33,23 @@ import {
   type GithubConfig,
   type GithubTarget,
 } from './githubConfig.js';
+import { buildUnifiedDiff, escapeHtml, renderDiffLine } from './diff.js';
+import {
+  invalidateDiffBaseline,
+  registerDiffViewRerender,
+  renderDiffView,
+} from './diffView.js';
 import { EditorView } from '@codemirror/view';
 
 // 视图类型
-type ViewType = 'lifecycle' | 'exploitability' | 'intelligence' | 'analysis' | 'completion' | 'report';
+type ViewType =
+  | 'lifecycle'
+  | 'exploitability'
+  | 'intelligence'
+  | 'analysis'
+  | 'completion'
+  | 'report'
+  | 'diff';
 
 // 当前视图类型
 let currentView: ViewType = 'lifecycle';
@@ -221,6 +234,8 @@ function renderCurrentView(markdown: string, container: HTMLElement): void {
     renderAnalysisView(markdown, container);
   } else if (currentView === 'report') {
     renderReportView(markdown, container);
+  } else if (currentView === 'diff') {
+    renderDiffView(markdown, container, activeGithubConfig);
   } else {
     renderCompletionView(markdown, container);
   }
@@ -302,6 +317,9 @@ function initApp(): void {
   // 初始化视图切换功能
   initViewSwitcher(editor, previewContent);
 
+  // 初始化仓库差异视图交互
+  initDiffViewActions(editor, previewContent);
+
   // 初始化保存功能
   initSaveFeature(editor);
 
@@ -373,6 +391,10 @@ function initViewSwitcher(editor: EditorView, previewContent: HTMLElement): void
 
   const switchView = (viewType: ViewType) => {
     currentView = viewType;
+    // 仓库差异基线要求每次进入视图实时拉取
+    if (viewType === 'diff') {
+      invalidateDiffBaseline();
+    }
 
     // 更新按钮状态
     buttons.forEach(btn => {
@@ -401,6 +423,25 @@ function initViewSwitcher(editor: EditorView, previewContent: HTMLElement): void
 
   // 初始按当前报告类型校正可见视图
   updateViewButtonsForType();
+}
+
+// 仓库差异视图交互（刷新按钮随每次渲染重建，事件委托到稳定的预览容器）
+function initDiffViewActions(editor: EditorView, previewContent: HTMLElement): void {
+  previewContent.addEventListener('click', event => {
+    const btn = (event.target as HTMLElement | null)?.closest(
+      '.diff-view-refresh-btn'
+    ) as HTMLButtonElement | null;
+    if (!btn || btn.disabled) return;
+    invalidateDiffBaseline();
+    renderCurrentView(editor.state.doc.toString(), previewContent);
+  });
+
+  // 拉取完成后回流：仅当前处于差异视图时重渲染
+  registerDiffViewRerender(() => {
+    if (currentView === 'diff') {
+      renderCurrentView(editor.state.doc.toString(), previewContent);
+    }
+  });
 }
 
 // 加载当前活动文章（无保存内容时回退到模板）
@@ -728,10 +769,11 @@ function switchArticle(id: string): void {
   storageManager.setActiveArticleId(id);
 
   const content = storageManager.loadFromLocalStorage() ?? '';
+  // 先同步生效配置再渲染：差异视图等渲染路径依赖当前文章自己的云端目标
+  syncGithubConfigForArticle?.(id);
   setEditorContent(sidebarEditor, sidebarPreview, content);
   renderArticleList();
   closeArticleSidebar();
-  syncGithubConfigForArticle?.(id);
   refreshViewForArticle(sidebarEditor, sidebarPreview);
 }
 
@@ -749,10 +791,10 @@ async function handleNewArticle(type: ArticleType = 'analysis'): Promise<void> {
   }
 
   documentStore.createArticle(content, type);
+  syncGithubConfigForArticle?.(documentStore.getActiveArticleId());
   setEditorContent(sidebarEditor, sidebarPreview, content);
   renderArticleList();
   closeArticleSidebar();
-  syncGithubConfigForArticle?.(documentStore.getActiveArticleId());
   refreshViewForArticle(sidebarEditor, sidebarPreview);
   showSaveNotification('已新建报告');
 }
@@ -783,13 +825,13 @@ function handleDeleteArticle(id: string): void {
     if (nextId) {
       storageManager.setActiveArticleId(nextId);
       const content = storageManager.loadFromLocalStorage() ?? '';
-      setEditorContent(sidebarEditor, sidebarPreview, content);
       syncGithubConfigForArticle?.(nextId);
+      setEditorContent(sidebarEditor, sidebarPreview, content);
       refreshViewForArticle(sidebarEditor, sidebarPreview);
     } else {
       documentStore.createArticle('');
-      setEditorContent(sidebarEditor, sidebarPreview, '');
       syncGithubConfigForArticle?.(documentStore.getActiveArticleId());
+      setEditorContent(sidebarEditor, sidebarPreview, '');
       refreshViewForArticle(sidebarEditor, sidebarPreview);
     }
   }
@@ -1069,6 +1111,14 @@ function updatePreviewLocation(): void {
   });
 
   container.prepend(el);
+}
+
+// 云端保存/拉取成功后基线已过期：失效缓存；差异视图处于激活态时立即重取并重渲染
+function refreshDiffViewIfActive(editor: EditorView, previewContent: HTMLElement): void {
+  invalidateDiffBaseline();
+  if (currentView === 'diff') {
+    renderCurrentView(editor.state.doc.toString(), previewContent);
+  }
 }
 
 function initGithubIntegration(editor: EditorView, previewContent: HTMLElement): void {
@@ -1373,6 +1423,7 @@ function initGithubIntegration(editor: EditorView, previewContent: HTMLElement):
           filename: config.gistFilename,
         });
         updatePreviewLocation();
+        refreshDiffViewIfActive(editor, previewContent);
         showSaveNotification(`已保存：${location}`, 'success');
       } else {
         setStatus(result.error || '保存到 Gist 失败', 'error');
@@ -1408,6 +1459,7 @@ function initGithubIntegration(editor: EditorView, previewContent: HTMLElement):
           path,
         });
         updatePreviewLocation();
+        refreshDiffViewIfActive(editor, previewContent);
         showSaveNotification(`已保存：${location}（提交 ${shaShort}）`, 'success');
       } else {
         setStatus(result.error || '保存到 Repo 失败', 'error');
@@ -1444,6 +1496,7 @@ function initGithubIntegration(editor: EditorView, previewContent: HTMLElement):
           changes: { from: 0, to: editor.state.doc.length, insert: result.data },
         });
         setEditorContent(editor, previewContent, result.data);
+        refreshDiffViewIfActive(editor, previewContent);
         if (!persistArticle(result.data)) {
           setStatus('内容已拉取，但本地保存失败', 'error');
           warnStorageSaveFailed();
@@ -1479,6 +1532,7 @@ function initGithubIntegration(editor: EditorView, previewContent: HTMLElement):
           changes: { from: 0, to: editor.state.doc.length, insert: result.data },
         });
         setEditorContent(editor, previewContent, result.data);
+        refreshDiffViewIfActive(editor, previewContent);
         if (!persistArticle(result.data)) {
           setStatus('内容已拉取，但本地保存失败', 'error');
           warnStorageSaveFailed();
@@ -1787,96 +1841,7 @@ function getHistoryPreview(content: string): string {
   return firstLine.length > maxLength ? `${firstLine.slice(0, maxLength)}…` : firstLine;
 }
 
-type DiffLine = { type: 'context' | 'add' | 'remove' | 'header' | 'hunk'; content: string };
-
-function buildUnifiedDiff(current: string, target: string): DiffLine[] {
-  const currentLines = current.split('\n');
-  const targetLines = target.split('\n');
-  const dp = buildLcsTable(currentLines, targetLines);
-  const diffBody: DiffLine[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < currentLines.length && j < targetLines.length) {
-    if (currentLines[i] === targetLines[j]) {
-      diffBody.push({ type: 'context', content: currentLines[i] });
-      i += 1;
-      j += 1;
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      diffBody.push({ type: 'remove', content: currentLines[i] });
-      i += 1;
-    } else {
-      diffBody.push({ type: 'add', content: targetLines[j] });
-      j += 1;
-    }
-  }
-  while (i < currentLines.length) {
-    diffBody.push({ type: 'remove', content: currentLines[i] });
-    i += 1;
-  }
-  while (j < targetLines.length) {
-    diffBody.push({ type: 'add', content: targetLines[j] });
-    j += 1;
-  }
-
-  const headerLines: DiffLine[] = [
-    { type: 'header', content: '--- 当前内容' },
-    { type: 'header', content: '+++ 选中版本' },
-  ];
-
-  const removedCount = diffBody.filter(line => line.type !== 'add').length;
-  const addedCount = diffBody.filter(line => line.type !== 'remove').length;
-  const hunkLine: DiffLine = {
-    type: 'hunk',
-    content: `@@ -1,${Math.max(removedCount, 0)} +1,${Math.max(addedCount, 0)} @@`,
-  };
-
-  return [...headerLines, hunkLine, ...diffBody];
-}
-
-function buildLcsTable(a: string[], b: string[]): number[][] {
-  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-  for (let i = a.length - 1; i >= 0; i -= 1) {
-    for (let j = b.length - 1; j >= 0; j -= 1) {
-      if (a[i] === b[j]) {
-        dp[i][j] = dp[i + 1][j + 1] + 1;
-      } else {
-        dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
-      }
-    }
-  }
-  return dp;
-}
-
-function renderDiffLine(line: DiffLine): string {
-  const prefix =
-    line.type === 'add'
-      ? '+'
-      : line.type === 'remove'
-        ? '-'
-        : line.type === 'header' || line.type === 'hunk'
-          ? ''
-          : ' ';
-  const className =
-    line.type === 'add'
-      ? 'diff-add'
-      : line.type === 'remove'
-        ? 'diff-remove'
-        : line.type === 'header'
-          ? 'diff-header'
-          : line.type === 'hunk'
-            ? 'diff-hunk'
-            : 'diff-context';
-  return `<span class="${className}">${escapeHtml(prefix + line.content)}</span>`;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+// diff 相关工具（buildUnifiedDiff/renderDiffLine/escapeHtml）已抽到 ./diff.js
 
 // 生成文件名
 function generateFilename(): string {
